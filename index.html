@@ -18,17 +18,16 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .calendar-cell {
-      min-height: 300px;
+      min-height: 175px;
       display: flex;
       flex-direction: column;
     }
     .worker-slot {
-      min-height: 78px;
+      min-height: 42px;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: 4px;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
     }
 
     @keyframes pulseHighlight {
@@ -58,7 +57,7 @@
         break-inside: avoid;
       }
       .worker-slot {
-        min-height: 38px !important;
+        min-height: 34px !important;
       }
 
       #monthlyNoteTitle {
@@ -155,32 +154,32 @@
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span class="inline-block px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-white/20 text-white">SMART</span>
-            <span class="text-xs text-blue-100">날짜·이름을 쓰면 해당 주로 이동해 이름 옆 메모 창이 열립니다!</span>
+            <span class="text-xs text-blue-100">날짜를 안 쓰면 자동으로 오늘로 지정되고, 저장 전 확인 창이 열립니다.</span>
           </div>
           <h2 class="text-base sm:text-lg font-bold">스마트 특이사항 자동 입력 (말하기 · 쓰기)</h2>
-          <p id="smartExampleText" class="text-xs text-blue-100 mt-0.5">예: "내일 이영순 조퇴" 또는 "12월 25일 한미자 대타" → 해당 칸 열려 내용만 입력</p>
+          <p id="smartExampleText" class="text-xs text-blue-100 mt-0.5">예: "이영순 조퇴" (오늘 자동) 또는 "내일 한미자 대타" → 확인 후 저장</p>
         </div>
         <label class="flex items-center gap-2 text-xs text-blue-50 cursor-pointer select-none bg-white/15 px-3 py-1.5 rounded-xl self-start sm:self-auto">
           <input id="autoSaveOnVoice" type="checkbox" class="rounded accent-amber-400 w-4 h-4" />
-          <span>말이 끝나면 바로 날짜·이름으로 이동</span>
+          <span>말이 끝나면 바로 확인 창 열기</span>
         </label>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2">
-        <textarea
+        <input
           id="smartInputText"
-          rows="3"
-          placeholder="예: 오늘 이영순 병원 / 내일 한미자 조퇴 / 12월 28일 이자권 대타"
-          class="flex-1 w-full rounded-xl px-4 py-3 text-base sm:text-lg text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
-        ></textarea>
-        <div class="flex sm:flex-col gap-2 shrink-0">
-          <button id="btnSmartVoice" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
+          type="text"
+          placeholder="예: 이영순 병원 (날짜 없으면 오늘) / 내일 한미자 조퇴"
+          class="flex-1 w-full rounded-xl px-4 py-3 text-base sm:text-lg text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
+        />
+        <div class="flex gap-2 shrink-0">
+          <button id="btnSmartVoice" type="button" class="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
             <span>🎤</span>
             <span id="btnSmartVoiceLabel">음성 말하기</span>
           </button>
-          <button id="btnSmartSave" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
-            <span>➡️</span>
-            <span>날짜·이름 이동</span>
+          <button id="btnSmartSave" type="button" class="px-5 py-3 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
+            <span>💾</span>
+            <span>저장</span>
           </button>
         </div>
       </div>
@@ -222,7 +221,7 @@
         <div class="flex items-center gap-2 flex-wrap">
           <h3 id="scheduleTitle" class="text-base sm:text-xl font-bold text-slate-900">2026년 12월 교대 근무표</h3>
           <span id="calendarHintBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 no-print">
-            👆 1주만 크게 보며 이름 옆 칸을 눌러 메모
+            👆 1주만 보며 이름 옆 칸을 눌러 메모
           </span>
         </div>
 
@@ -269,7 +268,7 @@
       <div class="border-t-2 border-slate-300 bg-slate-50/80 p-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <h4 id="monthlyNoteTitle" class="text-sm sm:text-base font-bold text-slate-800">※ 전체 특이 사항 및 전달 사항</h4>
-          <button id="btnAddMonthlyNote" class="self-start sm:self-auto px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition no-print">
+          <button id="btnAddMonthlyNote" type="button" class="self-start sm:self-auto px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition no-print">
             + 월 전체 메모 추가
           </button>
         </div>
@@ -278,7 +277,7 @@
     </section>
   </main>
 
-  <button id="fabVoice" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xl flex items-center gap-2 transition active:scale-95 no-print">
+  <button id="fabVoice" type="button" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xl flex items-center gap-2 transition active:scale-95 no-print">
     <span class="text-base">🎤</span>
     <span>빠른 음성 입력</span>
   </button>
@@ -287,32 +286,38 @@
     <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-3.5 bg-blue-600 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 id="dayModalTitle" class="text-lg font-bold">2026년 12월 20일 · 이영순 메모</h3>
-          <p id="dayModalSubtitle" class="text-xs text-blue-100 mt-0.5">선택된 날짜·이름 옆에 들어갈 내용만 적거나 말씀하세요.</p>
+          <h3 id="dayModalTitle" class="text-lg font-bold">저장 내용 확인</h3>
+          <p id="dayModalSubtitle" class="text-xs text-blue-100 mt-0.5">날짜와 이름을 확인한 뒤 [최종 저장]을 누르세요.</p>
         </div>
-        <button id="btnCloseDayModal" class="text-white/80 hover:text-white text-2xl leading-none px-1">&times;</button>
+        <button id="btnCloseDayModal" type="button" class="text-white/80 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-blue-950 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span><strong>날짜:</strong> <span id="dayModalDateSummary">-</span></span>
+          <span><strong>대상:</strong> <span id="dayModalWorkerSummary">-</span></span>
+          <span id="dayModalDateBadge" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">오늘 자동</span>
+        </div>
+
         <div id="dayModalWorkerSection">
-          <label class="block text-xs font-bold text-slate-600 mb-2">대상 (필요할 때만 변경)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-2">대상 이름 확인 (필요 시 변경)</label>
           <div id="dayModalWorkerBtns" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="dayModalText" class="text-xs font-bold text-slate-600">메모 내용 (이름·날짜 제외)</label>
+            <label for="dayModalText" class="text-xs font-bold text-slate-600">메모 내용 (한 줄)</label>
             <button id="btnModalVoice" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
               <span>🎤</span>
               <span id="btnModalVoiceLabel">음성으로 말하기</span>
             </button>
           </div>
-          <textarea
+          <input
             id="dayModalText"
-            rows="5"
-            placeholder="예: 병원 진료로 조퇴, 저녁 약 챙겨드리기 등"
-            class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg leading-relaxed focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none resize-none"
-          ></textarea>
+            type="text"
+            placeholder="예: 병원 진료로 조퇴, 저녁 약 챙겨드리기"
+            class="w-full rounded-xl border-2 border-slate-300 px-4 py-2.5 text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+          />
         </div>
 
         <div id="dayModalExistingWrap" class="pt-2 border-t border-slate-200">
@@ -324,10 +329,10 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
-        <button id="btnCancelDayModal" class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">닫기</button>
-        <button id="btnSaveDayModal" class="px-6 py-2.5 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow flex items-center gap-1.5">
+        <button id="btnCancelDayModal" type="button" class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">취소</button>
+        <button id="btnSaveDayModal" type="button" class="px-6 py-2.5 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow flex items-center gap-1.5">
           <span>💾</span>
-          <span>저장하기</span>
+          <span>최종 저장</span>
         </button>
       </div>
     </div>
@@ -337,7 +342,7 @@
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">⚙️ 근무자 이름 · 시간 설정</h3>
-        <button id="btnCloseSettingsModal" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        <button id="btnCloseSettingsModal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-5">
         <div>
@@ -377,10 +382,10 @@
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-        <button id="btnResetSettings" class="px-3 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-200 transition">기본값 복원</button>
+        <button id="btnResetSettings" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-200 transition">기본값 복원</button>
         <div class="flex gap-2">
-          <button id="btnCancelSettings" class="px-4 py-2 text-sm font-medium rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">취소</button>
-          <button id="btnSaveSettings" class="px-4 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700">저장</button>
+          <button id="btnCancelSettings" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">취소</button>
+          <button id="btnSaveSettings" type="button" class="px-4 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700">저장</button>
         </div>
       </div>
     </div>
@@ -390,14 +395,14 @@
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">특이사항 수정</h3>
-        <button id="btnCloseEditModal" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        <button id="btnCloseEditModal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
       </div>
       <div class="p-5">
-        <textarea id="editModalText" rows="4" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+        <input id="editModalText" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 outline-none" />
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button id="btnCancelEdit" class="px-4 py-2 text-sm font-medium rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">취소</button>
-        <button id="btnSaveEdit" class="px-4 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700">저장</button>
+        <button id="btnCancelEdit" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">취소</button>
+        <button id="btnSaveEdit" type="button" class="px-4 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700">저장</button>
       </div>
     </div>
   </div>
@@ -525,7 +530,7 @@
     let activeWorkerFilter = '전체';
     let currentView = 'calendar';
     let editingContext = null;
-    let dayModalContext = { year: currentYear, month: currentMonth, day: today.getDate(), selectedWorker: WORKERS[0] };
+    let dayModalContext = { year: currentYear, month: currentMonth, day: today.getDate(), selectedWorker: WORKERS[0], isExplicitDate: false };
     let lastHighlightedCellKey = null;
     let forcedSmartWorker = null;
 
@@ -712,7 +717,7 @@
       document.getElementById('legendShift1').textContent = `2교대 ${SHIFTS[1]}`;
       document.getElementById('legendShift2').textContent = `3교대 ${SHIFTS[2]}`;
       document.getElementById('smartExampleText').textContent =
-        `예: "내일 ${WORKERS[0]} 조퇴" 또는 "12월 25일 ${WORKERS[2]} 대타" → 해당 칸 열려 내용만 입력`;
+        `예: "${WORKERS[0]} 조퇴" (오늘 자동) 또는 "내일 ${WORKERS[2]} 대타" → 확인 후 저장`;
     }
 
     function syncYearSelects() {
@@ -770,7 +775,7 @@
         calWrap.classList.remove('hidden');
         tblWrap.classList.add('hidden');
         weekBar.classList.remove('hidden');
-        hintBadge.textContent = '👆 1주만 크게 보며 이름 옆 칸을 눌러 메모';
+        hintBadge.textContent = '👆 1주만 보며 이름 옆 칸을 눌러 메모';
       } else {
         tblBtn.className = 'px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-700 shadow-sm transition';
         calBtn.className = 'px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
@@ -812,23 +817,23 @@
         const cellKey = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
         const cell = document.createElement('div');
-        cell.className = `bg-white calendar-cell p-2 sm:p-2.5 cursor-pointer hover:bg-blue-50/40 transition ${
+        cell.className = `bg-white calendar-cell p-2 cursor-pointer hover:bg-blue-50/40 transition ${
           isToday ? 'ring-2 ring-inset ring-blue-500 bg-blue-50/20' : ''
         }`;
         if (lastHighlightedCellKey === cellKey) cell.classList.add('highlight-flash');
 
         const topBar = document.createElement('div');
-        topBar.className = 'flex items-center justify-between mb-2 px-0.5';
+        topBar.className = 'flex items-center justify-between mb-1.5 px-0.5';
         const dayNumClass = dayOfWeek === 0 ? 'text-red-600' : dayOfWeek === 6 ? 'text-blue-600' : 'text-slate-900';
         topBar.innerHTML = `
-          <span class="text-base sm:text-lg font-extrabold ${dayNumClass} ${isToday ? 'px-2 py-0.5 rounded-md bg-blue-600 text-white' : ''}">${day}일</span>
-          <span class="text-xs font-semibold text-slate-400">${periodIdx + 1}차</span>
+          <span class="text-sm sm:text-base font-extrabold ${dayNumClass} ${isToday ? 'px-2 py-0.5 rounded-md bg-blue-600 text-white' : ''}">${day}일</span>
+          <span class="text-[11px] font-semibold text-slate-400">${periodIdx + 1}차</span>
         `;
         cell.appendChild(topBar);
-        cell.addEventListener('click', () => openDayInputModal(currentYear, currentMonth, day, shiftWorkers[0]));
+        cell.addEventListener('click', () => openDayInputModal(currentYear, currentMonth, day, shiftWorkers[0], '', true));
 
         const slotsWrap = document.createElement('div');
-        slotsWrap.className = 'space-y-1.5 flex-1 flex flex-col justify-between';
+        slotsWrap.className = 'space-y-1 flex-1 flex flex-col justify-between';
 
         shiftWorkers.forEach((worker, idx) => {
           const st = slotStyles[idx];
@@ -837,23 +842,23 @@
           const latestNoteText = dayNotes.length > 0 ? dayNotes.map((d) => d.note.text).join(' / ') : '';
 
           const slot = document.createElement('div');
-          slot.className = `worker-slot rounded-lg border px-2 py-1.5 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
+          slot.className = `worker-slot rounded-md border px-2 py-1 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
 
           const nameSpan = document.createElement('span');
-          nameSpan.className = `inline-flex items-center gap-1.5 text-sm font-bold shrink-0 ${st.text}`;
-          nameSpan.innerHTML = `<span class="w-2 h-2 rounded-full ${st.dot}"></span><span>${escapeHtml(worker)}</span>`;
+          nameSpan.className = `inline-flex items-center gap-1 text-xs sm:text-sm font-bold shrink-0 ${st.text}`;
+          nameSpan.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span>${escapeHtml(worker)}</span>`;
 
           const memoArea = document.createElement('div');
-          memoArea.className = 'flex-1 min-w-0 min-h-[46px] text-sm leading-relaxed whitespace-pre-wrap break-words rounded-md px-2.5 py-1.5 bg-white/95 border border-slate-200/90 ' +
+          memoArea.className = 'flex-1 min-w-0 text-xs sm:text-sm truncate rounded px-2 py-1 bg-white/95 border border-slate-200/80 ' +
             (latestNoteText ? 'text-slate-900 font-medium' : 'text-slate-400 italic');
-          memoArea.textContent = latestNoteText || '메모 입력...';
+          memoArea.textContent = latestNoteText || '메모';
 
           slot.appendChild(nameSpan);
           slot.appendChild(memoArea);
 
           slot.addEventListener('click', (e) => {
             e.stopPropagation();
-            openDayInputModal(currentYear, currentMonth, day, worker);
+            openDayInputModal(currentYear, currentMonth, day, worker, '', true);
           });
           slotsWrap.appendChild(slot);
         });
@@ -884,12 +889,14 @@
         actions.className = 'flex items-center gap-1 shrink-0 no-print';
 
         const editBtn = document.createElement('button');
+        editBtn.type = 'button';
         editBtn.className = 'p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-blue-600 transition';
         editBtn.title = '수정';
         editBtn.textContent = '✏️';
         editBtn.addEventListener('click', (e) => { e.stopPropagation(); openEditModal(noteKey, idx, note.text); });
 
         const delBtn = document.createElement('button');
+        delBtn.type = 'button';
         delBtn.className = 'p-1 rounded hover:bg-red-100 text-slate-500 hover:text-red-600 transition';
         delBtn.title = '삭제';
         delBtn.textContent = '🗑️';
@@ -950,7 +957,7 @@
           listWrap.className = 'space-y-1.5 min-h-[24px] flex flex-col justify-center';
           renderNoteItems(noteKey, listWrap);
           tdNote.appendChild(listWrap);
-          tdNote.addEventListener('click', () => openDayInputModal(currentYear, currentMonth, p.startDay, worker));
+          tdNote.addEventListener('click', () => openDayInputModal(currentYear, currentMonth, p.startDay, worker, '', true));
           tr.appendChild(tdNote);
 
           tbody.appendChild(tr);
@@ -1045,10 +1052,16 @@
     function parseSmartInput(rawText) {
       const text = rawText.trim();
       const tNow = new Date();
-      let year = currentYear, month = currentMonth, day = tNow.getDate();
+      let year = tNow.getFullYear();
+      let month = tNow.getMonth() + 1;
+      let day = tNow.getDate();
+      let isExplicitDate = false;
 
       const yMatch = text.match(/(20\d{2})\s*년/);
-      if (yMatch) year = parseInt(yMatch[1], 10);
+      if (yMatch) {
+        year = parseInt(yMatch[1], 10);
+        isExplicitDate = true;
+      }
 
       const mdMatch = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
       const mOnlyMatch = !mdMatch ? text.match(/(\d{1,2})\s*월/) : null;
@@ -1059,17 +1072,22 @@
         if (m >= 1 && m <= 12) month = m;
         const maxDay = getDaysInMonth(year, month);
         if (d >= 1 && d <= maxDay) day = d;
+        isExplicitDate = true;
       } else if (mOnlyMatch || dOnlyMatch) {
         if (mOnlyMatch) { const m = parseInt(mOnlyMatch[1], 10); if (m >= 1 && m <= 12) month = m; }
         if (dOnlyMatch) { const d = parseInt(dOnlyMatch[1], 10); const maxDay = getDaysInMonth(year, month); if (d >= 1 && d <= maxDay) day = d; }
+        isExplicitDate = true;
       } else if (/모레/.test(text)) {
         const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 2);
         year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
+        isExplicitDate = true;
       } else if (/내일/.test(text)) {
         const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 1);
         year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
+        isExplicitDate = true;
       } else if (/오늘/.test(text)) {
         year = tNow.getFullYear(); month = tNow.getMonth() + 1; day = tNow.getDate();
+        isExplicitDate = true;
       }
 
       let hour = tNow.getHours(), minute = tNow.getMinutes();
@@ -1100,7 +1118,7 @@
       const periodId = worker ? `p${periodIdx + 1}` : 'monthly';
       const periodLabel = worker ? `${periodIdx + 1}차` : '월 전체';
       const timestamp = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-      return { year, month, day, hour, minute, worker, periodId, periodLabel, timestamp };
+      return { year, month, day, hour, minute, worker, periodId, periodLabel, timestamp, isExplicitDate };
     }
 
     function applyWorkerToInput(workerName) {
@@ -1114,7 +1132,7 @@
       const { best, similar } = getNameCandidates(raw);
       const chosenWorker = forcedWorker || forcedSmartWorker || p.worker || best;
 
-      document.getElementById('previewDate').textContent = `날짜: ${p.year}.${p.month}.${p.day}`;
+      document.getElementById('previewDate').textContent = `날짜: ${p.isExplicitDate ? '' : '오늘 '}(${p.year}.${p.month}.${p.day})`;
       document.getElementById('previewTime').textContent = `시간: ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
       document.getElementById('previewWorker').textContent = `근무자: ${chosenWorker || '미지정'}`;
       document.getElementById('previewPeriod').textContent = `위치: ${chosenWorker ? `${getPeriodIdxForDay(p.day) + 1}차` : '월 전체'}`;
@@ -1144,11 +1162,12 @@
     function goToParsedDateAndWorkerModal() {
       const input = document.getElementById('smartInputText');
       const rawText = input.value.trim();
-      if (!rawText) { showToast('오늘, 내일 또는 날짜와 이름을 입력해 주세요.'); return; }
+      if (!rawText) { showToast('메모 내용을 입력해 주세요.'); return; }
 
       const parsed = parseSmartInput(rawText);
       const targetWorker = parsed.worker || 'monthly';
       const memoOnly = parsed.worker ? stripWorkerAndDatePrefix(rawText, parsed.worker) : stripWorkerAndDatePrefix(rawText, null);
+      const finalMemo = memoOnly || rawText;
 
       currentYear = Math.min(2030, Math.max(2025, parsed.year));
       currentMonth = parsed.month;
@@ -1162,8 +1181,8 @@
       forcedSmartWorker = null;
       updateSmartPreview();
 
-      openDayInputModal(parsed.year, parsed.month, parsed.day, targetWorker, memoOnly);
-      showToast(`${parsed.month}월 ${parsed.day}일 (${currentWeekIdx + 1}주차) ${targetWorker === 'monthly' ? '월 전체' : targetWorker} 칸으로 이동했습니다.`);
+      openDayInputModal(parsed.year, parsed.month, parsed.day, targetWorker, finalMemo, parsed.isExplicitDate);
+      showToast(`${parsed.month}월 ${parsed.day}일 (${targetWorker === 'monthly' ? '월 전체' : targetWorker}) 저장 전 확인해 주세요.`);
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1235,11 +1254,15 @@
       try { recognition.start(); } catch (e) { clearSilenceTimer(); isListening = false; labelEl.textContent = target === 'modal' ? '음성으로 말하기' : '음성 말하기'; }
     }
 
-    function openDayInputModal(year, month, day, worker, prefillText = '') {
+    function openDayInputModal(year, month, day, worker, prefillText = '', isExplicitDate = true) {
       const selectedWorker = worker || 'monthly';
-      dayModalContext = { year, month, day, selectedWorker };
+      dayModalContext = { year, month, day, selectedWorker, isExplicitDate };
       const targetLabel = selectedWorker === 'monthly' ? '월 전체' : selectedWorker;
-      document.getElementById('dayModalTitle').textContent = `${year}년 ${month}월 ${day}일 · ${targetLabel} 메모`;
+
+      document.getElementById('dayModalTitle').textContent = `${year}년 ${month}월 ${day}일 · ${targetLabel} 저장 확인`;
+      document.getElementById('dayModalDateSummary').textContent = `${year}.${month}.${day}`;
+      document.getElementById('dayModalWorkerSummary').textContent = targetLabel;
+      document.getElementById('dayModalDateBadge').textContent = isExplicitDate ? '날짜 지정' : '오늘 자동';
       document.getElementById('dayModalText').value = prefillText;
 
       const btnWrap = document.getElementById('dayModalWorkerBtns');
@@ -1253,7 +1276,7 @@
         btn.textContent = lbl;
         btn.addEventListener('click', () => {
           const curVal = document.getElementById('dayModalText').value;
-          openDayInputModal(year, month, day, val, curVal);
+          openDayInputModal(year, month, day, val, curVal, isExplicitDate);
         });
         btnWrap.appendChild(btn);
       });
@@ -1268,12 +1291,13 @@
           row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs';
           row.innerHTML = `<span><strong class="text-blue-700">${escapeHtml(w)}</strong> · ${escapeHtml(note.text)}</span>`;
           const del = document.createElement('button');
+          del.type = 'button';
           del.className = 'text-red-500 hover:text-red-700 font-bold px-1';
           del.textContent = '삭제';
           del.addEventListener('click', () => {
             notesStore[key].splice(origIdx, 1);
             if (notesStore[key].length === 0) delete notesStore[key];
-            saveNotes(); renderAllViews(); openDayInputModal(year, month, day, dayModalContext.selectedWorker, document.getElementById('dayModalText').value);
+            saveNotes(); renderAllViews(); openDayInputModal(year, month, day, dayModalContext.selectedWorker, document.getElementById('dayModalText').value, isExplicitDate);
           });
           row.appendChild(del); existingList.appendChild(row);
         });
@@ -1300,8 +1324,17 @@
       const noteKey = selectedWorker === 'monthly' ? getNoteKey(year, month, 'monthly') : getDayWorkerKey(year, month, day, selectedWorker);
       if (!notesStore[noteKey]) notesStore[noteKey] = [];
       notesStore[noteKey].push({ timestamp, text });
+
+      currentYear = year;
+      currentMonth = month;
+      currentWeekIdx = getWeekIdxForDay(year, month, day);
       lastHighlightedCellKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      saveNotes(); renderAllViews(); closeDayInputModal(); showToast('저장되었습니다.');
+      syncYearSelects();
+      renderMonthTabs();
+      saveNotes();
+      renderAllViews();
+      closeDayInputModal();
+      showToast(`${month}월 ${day}일 ${selectedWorker === 'monthly' ? '월 전체' : selectedWorker} 칸에 저장되었습니다.`);
     }
 
     function openSettingsModal() {
@@ -1401,13 +1434,19 @@
         forcedSmartWorker = null;
         updateSmartPreview();
       });
+      document.getElementById('smartInputText').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          goToParsedDateAndWorkerModal();
+        }
+      });
       document.getElementById('btnSmartVoice').addEventListener('click', () => startVoiceInput('smart'));
       document.getElementById('fabVoice').addEventListener('click', () => {
         document.getElementById('smartInputSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
         startVoiceInput('smart');
       });
       document.getElementById('btnSmartSave').addEventListener('click', goToParsedDateAndWorkerModal);
-      document.getElementById('btnAddMonthlyNote').addEventListener('click', () => openDayInputModal(currentYear, currentMonth, 1, 'monthly'));
+      document.getElementById('btnAddMonthlyNote').addEventListener('click', () => openDayInputModal(currentYear, currentMonth, 1, 'monthly', '', true));
       document.getElementById('btnCloseDayModal').addEventListener('click', closeDayInputModal);
       document.getElementById('btnCancelDayModal').addEventListener('click', closeDayInputModal);
       document.getElementById('btnSaveDayModal').addEventListener('click', saveDayModalNote);
