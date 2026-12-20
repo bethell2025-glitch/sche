@@ -39,43 +39,84 @@
       animation: pulseHighlight 2s ease-out;
     }
 
+    #printMonthCalendarWrap {
+      display: none;
+    }
+
     @media print {
       @page {
         size: landscape;
-        margin: 8mm;
+        margin: 6mm;
       }
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; padding-bottom: 0 !important; }
-      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .print-shadow-none { box-shadow: none !important; border: 1px solid #000000 !important; }
-      .calendar-scroll-wrap { overflow: visible !important; }
-      .calendar-grid-inner { min-width: 100% !important; }
+      .no-print,
+      #calendarViewContainer,
+      #tableViewContainer {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #000000 !important;
+      }
 
-      .calendar-cell {
-        min-height: 145px !important;
-        border-color: #334155 !important;
+      /* 1페이지: 한 달 전체 달력 */
+      #printMonthCalendarWrap {
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      #printMonthGrid {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        background: #334155 !important;
+        gap: 1px !important;
+        border: 1px solid #334155 !important;
+      }
+      .print-day-cell {
+        background: #ffffff !important;
+        min-height: 82px !important;
+        padding: 3px 4px !important;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         break-inside: avoid;
       }
-      .worker-slot {
-        min-height: 34px !important;
+      .print-day-empty {
+        background: #f8fafc !important;
+        min-height: 82px !important;
+      }
+      .print-slot {
+        font-size: 8.5pt !important;
+        line-height: 1.2 !important;
+        padding: 1.5px 3px !important;
+        border-radius: 3px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      #monthlyNoteTitle {
-        font-size: 16pt !important;
-      }
-      #monthlyNotesList {
-        font-size: 12pt !important;
-      }
-      #monthlyNoteTitle,
-      #monthlyNotesList {
-        break-inside: auto;
-      }
-      .border-t-2.border-slate-300 {
+      /* 2페이지: 월 전체 특이사항 */
+      #monthlyNotesSection {
         page-break-before: always;
         break-before: page;
         border-top: none !important;
         background: #ffffff !important;
-        padding: 12mm 4mm !important;
+        padding: 10mm 4mm !important;
+      }
+      #monthlyNoteTitle {
+        font-size: 16pt !important;
+        margin-bottom: 10px !important;
+      }
+      #monthlyNotesList {
+        font-size: 12pt !important;
       }
     }
   </style>
@@ -236,6 +277,20 @@
         </div>
       </div>
 
+      <!-- 인쇄 1페이지 전용: 한 달 전체 달력 -->
+      <div id="printMonthCalendarWrap" class="p-2">
+        <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[10pt] font-bold">
+          <div class="py-1 text-red-600 border-r border-slate-300">일</div>
+          <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
+          <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
+          <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
+          <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
+          <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
+          <div class="py-1 text-blue-600">토</div>
+        </div>
+        <div id="printMonthGrid"></div>
+      </div>
+
       <div id="calendarViewContainer" class="calendar-scroll-wrap overflow-x-auto">
         <div class="calendar-grid-inner min-w-[780px] w-full">
           <div class="grid grid-cols-7 border-b border-slate-300 bg-slate-100 text-center text-xs sm:text-sm font-bold">
@@ -265,7 +320,8 @@
         </table>
       </div>
 
-      <div class="border-t-2 border-slate-300 bg-slate-50/80 p-4">
+      <!-- 인쇄 2페이지 전용: 월 전체 특이사항 -->
+      <div id="monthlyNotesSection" class="border-t-2 border-slate-300 bg-slate-50/80 p-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <h4 id="monthlyNoteTitle" class="text-sm sm:text-base font-bold text-slate-800">※ 전체 특이 사항 및 전달 사항</h4>
           <button id="btnAddMonthlyNote" type="button" class="self-start sm:self-auto px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition no-print">
@@ -787,6 +843,47 @@
       renderAllViews();
     }
 
+    function buildPrintMonthCalendar() {
+      const grid = document.getElementById('printMonthGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const weeks = getWeeksForMonth(currentYear, currentMonth);
+      const slotBg = ['bg-amber-50 text-amber-950', 'bg-indigo-50 text-indigo-950', 'bg-emerald-50 text-emerald-950'];
+
+      weeks.forEach((week) => {
+        week.days.forEach((day) => {
+          if (!day) {
+            const empty = document.createElement('div');
+            empty.className = 'print-day-empty';
+            grid.appendChild(empty);
+            return;
+          }
+
+          const periodIdx = getPeriodIdxForDay(day);
+          const shiftWorkers = getShiftWorkers(currentYear, currentMonth, periodIdx);
+          const cell = document.createElement('div');
+          cell.className = 'print-day-cell';
+
+          const head = document.createElement('div');
+          head.className = 'flex items-center justify-between text-[9pt] font-bold border-b border-slate-200 pb-0.5 mb-0.5';
+          head.innerHTML = `<span>${day}일</span><span class="text-[7.5pt] text-slate-500">${periodIdx + 1}차</span>`;
+          cell.appendChild(head);
+
+          shiftWorkers.forEach((worker, idx) => {
+            const notes = getNotesForSpecificDay(currentYear, currentMonth, day, worker);
+            const noteText = notes.length > 0 ? `: ${notes.map((n) => n.note.text).join('/')}` : '';
+            const row = document.createElement('div');
+            row.className = `print-slot ${slotBg[idx]}`;
+            row.textContent = `${worker}${noteText}`;
+            cell.appendChild(row);
+          });
+
+          grid.appendChild(cell);
+        });
+      });
+    }
+
     function renderCalendarGrid() {
       syncWeekSelect();
       const grid = document.getElementById('calendarGrid');
@@ -974,6 +1071,8 @@
       if (currentView === 'calendar') renderCalendarGrid();
       else renderTableView();
 
+      buildPrintMonthCalendar();
+
       const monthlyKey = getNoteKey(currentYear, currentMonth, 'monthly');
       const monthlyList = document.getElementById('monthlyNotesList');
       monthlyList.innerHTML = '';
@@ -1030,14 +1129,14 @@
     }
 
     function stripWorkerAndDatePrefix(rawText, workerName) {
-      let cleaned = String(rawText || '').trim();
-      cleaned = cleaned
+      const original = String(rawText || '').trim();
+      let cleaned = original
         .replace(/20\d{2}\s*년\s*/g, '')
         .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일\s*/g, '')
         .replace(/\d{1,2}\s*월\s*/g, '')
         .replace(/\d{1,2}\s*일\s*/g, '')
         .replace(/(오늘|내일|모레)\s*/g, '')
-        .replace(/(자정|정오|(?:오전|오후|새벽|밤|저녁)?\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|\d{1,2}\s*분?)?\s*/g, '');
+        .replace(/(?:자정|정오|(?:오전|오후|새벽|밤|저녁)\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|\d{1,2}\s*분?)?\s*/g, '');
 
       const namesToStrip = [...WORKERS];
       if (workerName) namesToStrip.push(workerName);
@@ -1046,7 +1145,10 @@
         const re = new RegExp(`(?:${escapeRegex(w)}|${escapeRegex(shortName)})(?:이|가|은|는|씨|님)?\\s*`, 'g');
         cleaned = cleaned.replace(re, '');
       });
-      return cleaned.replace(/\s{2,}/g, ' ').trim();
+
+      cleaned = cleaned.replace(/\s{2,}/g, ' ').trim();
+      if (!cleaned || cleaned === '시') return original;
+      return cleaned;
     }
 
     function parseSmartInput(rawText) {
@@ -1092,7 +1194,7 @@
 
       let hour = tNow.getHours(), minute = tNow.getMinutes();
       const koreanHourMap = { '열두': 12, '열한': 11, '열': 10, '한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9 };
-      const timeMatch = text.match(/(자정|정오|(?:오전|오후|새벽|밤|저녁)?\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|(\d{1,2})\s*분?)?/);
+      const timeMatch = text.match(/(?:자정|정오|(?:오전|오후|새벽|밤|저녁)\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|(\d{1,2})\s*분?)?/);
       if (timeMatch) {
         const prefixToken = timeMatch[1].trim();
         const meridiemMatch = prefixToken.match(/^(자정|정오|오전|오후|새벽|밤|저녁)/);
@@ -1399,6 +1501,8 @@
       updateSmartPreview();
     }
 
+    window.addEventListener('beforeprint', buildPrintMonthCalendar);
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('yearSelect').addEventListener('change', (e) => handleYearChange(e.target.value));
       document.getElementById('yearSelectDesktop').addEventListener('change', (e) => handleYearChange(e.target.value));
@@ -1429,7 +1533,10 @@
         showToast(`오늘(${currentYear}년 ${currentMonth}월 ${currentWeekIdx + 1}주차)로 이동했습니다.`);
       });
       document.getElementById('btnCopyNotes').addEventListener('click', copyCurrentMonthNotes);
-      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        buildPrintMonthCalendar();
+        window.print();
+      });
       document.getElementById('smartInputText').addEventListener('input', () => {
         forcedSmartWorker = null;
         updateSmartPreview();
