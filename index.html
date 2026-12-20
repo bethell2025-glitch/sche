@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>10일 교대 근무표 (달력형)</title>
+  <title>10일 교대 근무표 (1주 입력형)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,12 +18,17 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .calendar-cell {
-      min-height: 240px;
+      min-height: 300px;
       display: flex;
       flex-direction: column;
     }
     .worker-slot {
-      min-height: 54px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 4px;
     }
 
     @keyframes pulseHighlight {
@@ -53,7 +58,7 @@
         break-inside: avoid;
       }
       .worker-slot {
-        min-height: 34px !important;
+        min-height: 38px !important;
       }
 
       #monthlyNoteTitle {
@@ -788,9 +793,9 @@
       const isSameYearMonth = tNow.getFullYear() === currentYear && (tNow.getMonth() + 1) === currentMonth;
 
       const slotStyles = [
-        { bg: 'bg-amber-50/70 border-amber-200', dot: 'bg-amber-500', text: 'text-amber-900' },
-        { bg: 'bg-indigo-50/70 border-indigo-200', dot: 'bg-indigo-500', text: 'text-indigo-900' },
-        { bg: 'bg-emerald-50/70 border-emerald-200', dot: 'bg-emerald-500', text: 'text-emerald-900' }
+        { bg: 'bg-amber-50/75 border-amber-200', dot: 'bg-amber-500', text: 'text-amber-900' },
+        { bg: 'bg-indigo-50/75 border-indigo-200', dot: 'bg-indigo-500', text: 'text-indigo-900' },
+        { bg: 'bg-emerald-50/75 border-emerald-200', dot: 'bg-emerald-500', text: 'text-emerald-900' }
       ];
 
       activeWeek.days.forEach((day, dayOfWeek) => {
@@ -832,16 +837,16 @@
           const latestNoteText = dayNotes.length > 0 ? dayNotes.map((d) => d.note.text).join(' / ') : '';
 
           const slot = document.createElement('div');
-          slot.className = `worker-slot rounded-lg border px-2 py-1.5 flex items-center gap-1.5 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
+          slot.className = `worker-slot rounded-lg border px-2 py-1.5 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
 
           const nameSpan = document.createElement('span');
-          nameSpan.className = `inline-flex items-center gap-1 text-sm font-bold shrink-0 ${st.text}`;
+          nameSpan.className = `inline-flex items-center gap-1.5 text-sm font-bold shrink-0 ${st.text}`;
           nameSpan.innerHTML = `<span class="w-2 h-2 rounded-full ${st.dot}"></span><span>${escapeHtml(worker)}</span>`;
 
           const memoArea = document.createElement('div');
-          memoArea.className = 'flex-1 min-w-0 text-xs sm:text-sm leading-snug truncate rounded px-2 py-1 bg-white/90 border border-slate-200/80 ' +
-            (latestNoteText ? 'text-slate-800 font-medium' : 'text-slate-400 italic');
-          memoArea.textContent = latestNoteText || '메모';
+          memoArea.className = 'flex-1 min-w-0 min-h-[46px] text-sm leading-relaxed whitespace-pre-wrap break-words rounded-md px-2.5 py-1.5 bg-white/95 border border-slate-200/90 ' +
+            (latestNoteText ? 'text-slate-900 font-medium' : 'text-slate-400 italic');
+          memoArea.textContent = latestNoteText || '메모 입력...';
 
           slot.appendChild(nameSpan);
           slot.appendChild(memoArea);
@@ -954,7 +959,6 @@
     }
 
     function renderAllViews() {
-      const totalDays = getDaysInMonth(currentYear, currentMonth);
       const weeks = getWeeksForMonth(currentYear, currentMonth);
       const activeWeekLabel = weeks[currentWeekIdx] ? ` · ${weeks[currentWeekIdx].label}` : '';
       document.getElementById('scheduleTitle').textContent = `${currentYear}년 ${currentMonth}월 교대 근무표${currentView === 'calendar' ? activeWeekLabel : ''}`;
@@ -1019,4 +1023,408 @@
     }
 
     function stripWorkerAndDatePrefix(rawText, workerName) {
-      let cleaned = String(rawText
+      let cleaned = String(rawText || '').trim();
+      cleaned = cleaned
+        .replace(/20\d{2}\s*년\s*/g, '')
+        .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일\s*/g, '')
+        .replace(/\d{1,2}\s*월\s*/g, '')
+        .replace(/\d{1,2}\s*일\s*/g, '')
+        .replace(/(오늘|내일|모레)\s*/g, '')
+        .replace(/(자정|정오|(?:오전|오후|새벽|밤|저녁)?\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|\d{1,2}\s*분?)?\s*/g, '');
+
+      const namesToStrip = [...WORKERS];
+      if (workerName) namesToStrip.push(workerName);
+      namesToStrip.forEach((w) => {
+        const shortName = w.length >= 3 ? w.slice(1) : w;
+        const re = new RegExp(`(?:${escapeRegex(w)}|${escapeRegex(shortName)})(?:이|가|은|는|씨|님)?\\s*`, 'g');
+        cleaned = cleaned.replace(re, '');
+      });
+      return cleaned.replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function parseSmartInput(rawText) {
+      const text = rawText.trim();
+      const tNow = new Date();
+      let year = currentYear, month = currentMonth, day = tNow.getDate();
+
+      const yMatch = text.match(/(20\d{2})\s*년/);
+      if (yMatch) year = parseInt(yMatch[1], 10);
+
+      const mdMatch = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      const mOnlyMatch = !mdMatch ? text.match(/(\d{1,2})\s*월/) : null;
+      const dOnlyMatch = !mdMatch ? text.match(/(\d{1,2})\s*일/) : null;
+
+      if (mdMatch) {
+        const m = parseInt(mdMatch[1], 10), d = parseInt(mdMatch[2], 10);
+        if (m >= 1 && m <= 12) month = m;
+        const maxDay = getDaysInMonth(year, month);
+        if (d >= 1 && d <= maxDay) day = d;
+      } else if (mOnlyMatch || dOnlyMatch) {
+        if (mOnlyMatch) { const m = parseInt(mOnlyMatch[1], 10); if (m >= 1 && m <= 12) month = m; }
+        if (dOnlyMatch) { const d = parseInt(dOnlyMatch[1], 10); const maxDay = getDaysInMonth(year, month); if (d >= 1 && d <= maxDay) day = d; }
+      } else if (/모레/.test(text)) {
+        const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 2);
+        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
+      } else if (/내일/.test(text)) {
+        const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 1);
+        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
+      } else if (/오늘/.test(text)) {
+        year = tNow.getFullYear(); month = tNow.getMonth() + 1; day = tNow.getDate();
+      }
+
+      let hour = tNow.getHours(), minute = tNow.getMinutes();
+      const koreanHourMap = { '열두': 12, '열한': 11, '열': 10, '한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9 };
+      const timeMatch = text.match(/(자정|정오|(?:오전|오후|새벽|밤|저녁)?\s*(?:열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|\d{1,2}))\s*(?:시|:)\s*(?:반|정각|(\d{1,2})\s*분?)?/);
+      if (timeMatch) {
+        const prefixToken = timeMatch[1].trim();
+        const meridiemMatch = prefixToken.match(/^(자정|정오|오전|오후|새벽|밤|저녁)/);
+        const meridiem = meridiemMatch ? meridiemMatch[1] : '';
+        const hourToken = prefixToken.replace(/^(자정|정오|오전|오후|새벽|밤|저녁)\s*/, '').trim();
+        let h = hour;
+        if (meridiem === '자정') h = 0;
+        else if (meridiem === '정오') h = 12;
+        else if (hourToken) {
+          h = /^\d{1,2}$/.test(hourToken) ? parseInt(hourToken, 10) : (koreanHourMap[hourToken] ?? h);
+          if ((meridiem === '오후' || meridiem === '저녁' || meridiem === '밤') && h < 12) h += 12;
+          else if ((meridiem === '오전' || meridiem === '새벽') && h === 12) h = 0;
+        }
+        let min = 0;
+        if (timeMatch[2] === '반') min = 30;
+        else if (timeMatch[3]) min = parseInt(timeMatch[3], 10);
+        if (h >= 0 && h <= 23 && min >= 0 && min <= 59) { hour = h; minute = min; }
+      }
+
+      const { best } = getNameCandidates(text);
+      const worker = forcedSmartWorker || best;
+      const periodIdx = getPeriodIdxForDay(day);
+      const periodId = worker ? `p${periodIdx + 1}` : 'monthly';
+      const periodLabel = worker ? `${periodIdx + 1}차` : '월 전체';
+      const timestamp = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+      return { year, month, day, hour, minute, worker, periodId, periodLabel, timestamp };
+    }
+
+    function applyWorkerToInput(workerName) {
+      forcedSmartWorker = workerName;
+      updateSmartPreview(workerName);
+    }
+
+    function updateSmartPreview(forcedWorker = null) {
+      const raw = document.getElementById('smartInputText').value;
+      const p = parseSmartInput(raw);
+      const { best, similar } = getNameCandidates(raw);
+      const chosenWorker = forcedWorker || forcedSmartWorker || p.worker || best;
+
+      document.getElementById('previewDate').textContent = `날짜: ${p.year}.${p.month}.${p.day}`;
+      document.getElementById('previewTime').textContent = `시간: ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+      document.getElementById('previewWorker').textContent = `근무자: ${chosenWorker || '미지정'}`;
+      document.getElementById('previewPeriod').textContent = `위치: ${chosenWorker ? `${getPeriodIdxForDay(p.day) + 1}차` : '월 전체'}`;
+
+      const wrap = document.getElementById('similarNameChoices');
+      const btns = document.getElementById('similarNameButtons');
+      if (!raw.trim()) {
+        wrap.classList.add('hidden');
+        btns.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      btns.innerHTML = '';
+      similar.forEach((name) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const active = chosenWorker === name;
+        b.className = `px-2.5 py-0.5 rounded-full text-xs font-bold border transition ${
+          active ? 'bg-amber-300 text-slate-900 border-amber-200' : 'bg-white/20 text-white border-white/30 hover:bg-white/30'
+        }`;
+        b.textContent = name;
+        b.addEventListener('click', () => applyWorkerToInput(name));
+        btns.appendChild(b);
+      });
+    }
+
+    function goToParsedDateAndWorkerModal() {
+      const input = document.getElementById('smartInputText');
+      const rawText = input.value.trim();
+      if (!rawText) { showToast('오늘, 내일 또는 날짜와 이름을 입력해 주세요.'); return; }
+
+      const parsed = parseSmartInput(rawText);
+      const targetWorker = parsed.worker || 'monthly';
+      const memoOnly = parsed.worker ? stripWorkerAndDatePrefix(rawText, parsed.worker) : stripWorkerAndDatePrefix(rawText, null);
+
+      currentYear = Math.min(2030, Math.max(2025, parsed.year));
+      currentMonth = parsed.month;
+      currentWeekIdx = getWeekIdxForDay(currentYear, currentMonth, parsed.day);
+      lastHighlightedCellKey = `${parsed.year}-${String(parsed.month).padStart(2, '0')}-${String(parsed.day).padStart(2, '0')}`;
+      syncYearSelects();
+      renderMonthTabs();
+      renderAllViews();
+
+      input.value = '';
+      forcedSmartWorker = null;
+      updateSmartPreview();
+
+      openDayInputModal(parsed.year, parsed.month, parsed.day, targetWorker, memoOnly);
+      showToast(`${parsed.month}월 ${parsed.day}일 (${currentWeekIdx + 1}주차) ${targetWorker === 'monthly' ? '월 전체' : targetWorker} 칸으로 이동했습니다.`);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null, isListening = false, activeVoiceTarget = 'smart', silenceTimer = null, baseTextBeforeSpeech = '', finalTranscriptAcc = '';
+
+    function clearSilenceTimer() { if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; } }
+    function resetSilenceTimer() { clearSilenceTimer(); silenceTimer = setTimeout(() => { if (isListening && recognition) recognition.stop(); }, 3500); }
+
+    function refineTranscript(rawTranscript) {
+      let corrected = String(rawTranscript || '').trim();
+      if (!corrected) return '';
+      const nameAliasMap = {
+        '이영순': ['이영준', '이용순', '이영순이', '이영순씨', '영순이', '영순씨'],
+        '이자권': ['이자곤', '이차곤', '이재곤', '이작은', '이자권이', '이자권씨', '자권이', '자권씨', '자곤이', '자곤씨'],
+        '한미자': ['한미지', '한미차', '한미자씨', '한미자가', '미자씨', '미자가']
+      };
+      WORKERS.forEach((w) => {
+        if (nameAliasMap[w]) nameAliasMap[w].forEach((alias) => { corrected = corrected.replace(new RegExp(escapeRegex(alias), 'g'), w); });
+      });
+      [[/인수\s*인계/g, '인수인계'], [/조\s*태/g, '조퇴'], [/초\s*퇴/g, '조퇴'], [/대\s*파/g, '대타'], [/대\s*다/g, '대타'], [/(\d{1,2})\s+시/g, '$1시'], [/(\d{1,2})\s+분/g, '$1분'], [/(\d{1,2})\s+월/g, '$1월'], [/(\d{1,2})\s+일/g, '$1일']]
+        .forEach(([p, r]) => { corrected = corrected.replace(p, r); });
+      return corrected.replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function pickBestAlternative(resultObj) {
+      let bestText = refineTranscript(resultObj[0].transcript);
+      let bestScore = getNameCandidates(bestText).best ? 1 : 0;
+      for (let j = 1; j < resultObj.length; j++) {
+        const cand = refineTranscript(resultObj[j].transcript);
+        const score = getNameCandidates(cand).best ? 1 : 0;
+        if (score > bestScore) { bestScore = score; bestText = cand; }
+      }
+      return bestText;
+    }
+
+    function startVoiceInput(target = 'smart') {
+      if (!SpeechRecognition) { showToast('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome 또는 Safari를 이용해 주세요.'); return; }
+      if (isListening && recognition) { clearSilenceTimer(); recognition.stop(); return; }
+      activeVoiceTarget = target;
+      const inputEl = target === 'modal' ? document.getElementById('dayModalText') : document.getElementById('smartInputText');
+      const labelEl = target === 'modal' ? document.getElementById('btnModalVoiceLabel') : document.getElementById('btnSmartVoiceLabel');
+      baseTextBeforeSpeech = inputEl.value.trim(); finalTranscriptAcc = '';
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR'; recognition.interimResults = true; recognition.maxAlternatives = 5; recognition.continuous = true;
+      recognition.onstart = () => { isListening = true; labelEl.textContent = '중지 (듣는 중)'; resetSilenceTimer(); showToast('말씀해 주세요...'); };
+      recognition.onresult = (event) => {
+        resetSilenceTimer();
+        let interimCombined = '', finalCombined = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const picked = pickBestAlternative(event.results[i]);
+          if (event.results[i].isFinal) finalCombined += (finalCombined ? ' ' : '') + picked;
+          else interimCombined += (interimCombined ? ' ' : '') + picked;
+        }
+        if (finalCombined) finalTranscriptAcc = finalTranscriptAcc ? `${finalTranscriptAcc} ${finalCombined}` : finalCombined;
+        const spokenNow = [finalTranscriptAcc, interimCombined].filter(Boolean).join(' ').trim();
+        inputEl.value = baseTextBeforeSpeech ? `${baseTextBeforeSpeech} ${spokenNow}` : spokenNow;
+        if (target === 'smart') updateSmartPreview();
+      };
+      recognition.onerror = (event) => {
+        clearSilenceTimer();
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') showToast('마이크 권한이 차단되었습니다. 브라우저 설정에서 허용해 주세요.');
+        else if (event.error !== 'aborted') showToast('음성을 인식하지 못했습니다. 다시 시도해 주세요.');
+      };
+      recognition.onend = () => {
+        clearSilenceTimer(); isListening = false;
+        labelEl.textContent = target === 'modal' ? '음성으로 말하기' : '음성 말하기';
+        if (activeVoiceTarget === 'smart' && document.getElementById('smartInputText').value.trim() && document.getElementById('autoSaveOnVoice').checked) goToParsedDateAndWorkerModal();
+      };
+      try { recognition.start(); } catch (e) { clearSilenceTimer(); isListening = false; labelEl.textContent = target === 'modal' ? '음성으로 말하기' : '음성 말하기'; }
+    }
+
+    function openDayInputModal(year, month, day, worker, prefillText = '') {
+      const selectedWorker = worker || 'monthly';
+      dayModalContext = { year, month, day, selectedWorker };
+      const targetLabel = selectedWorker === 'monthly' ? '월 전체' : selectedWorker;
+      document.getElementById('dayModalTitle').textContent = `${year}년 ${month}월 ${day}일 · ${targetLabel} 메모`;
+      document.getElementById('dayModalText').value = prefillText;
+
+      const btnWrap = document.getElementById('dayModalWorkerBtns');
+      btnWrap.innerHTML = '';
+      [...WORKERS, { id: 'monthly', label: '월 전체' }].forEach((choice) => {
+        const isObj = typeof choice === 'object';
+        const val = isObj ? choice.id : choice, lbl = isObj ? choice.label : choice;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 px-2 rounded-xl text-xs font-bold border transition ${dayModalContext.selectedWorker === val ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+        btn.textContent = lbl;
+        btn.addEventListener('click', () => {
+          const curVal = document.getElementById('dayModalText').value;
+          openDayInputModal(year, month, day, val, curVal);
+        });
+        btnWrap.appendChild(btn);
+      });
+
+      const existingList = document.getElementById('dayModalExistingList');
+      existingList.innerHTML = '';
+      let found = 0;
+      WORKERS.forEach((w) => {
+        getNotesForSpecificDay(year, month, day, w).forEach(({ note, origIdx, key }) => {
+          found++;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs';
+          row.innerHTML = `<span><strong class="text-blue-700">${escapeHtml(w)}</strong> · ${escapeHtml(note.text)}</span>`;
+          const del = document.createElement('button');
+          del.className = 'text-red-500 hover:text-red-700 font-bold px-1';
+          del.textContent = '삭제';
+          del.addEventListener('click', () => {
+            notesStore[key].splice(origIdx, 1);
+            if (notesStore[key].length === 0) delete notesStore[key];
+            saveNotes(); renderAllViews(); openDayInputModal(year, month, day, dayModalContext.selectedWorker, document.getElementById('dayModalText').value);
+          });
+          row.appendChild(del); existingList.appendChild(row);
+        });
+      });
+      if (found === 0) existingList.innerHTML = '<div class="text-xs text-slate-400 italic">아직 저장된 메모가 없습니다.</div>';
+
+      const modal = document.getElementById('dayInputModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('dayModalText').focus(), 100);
+    }
+
+    function closeDayInputModal() { const modal = document.getElementById('dayInputModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+    function saveDayModalNote() {
+      const rawText = document.getElementById('dayModalText').value.trim();
+      if (!rawText) { showToast('메모 내용을 입력해 주세요.'); return; }
+      const { year, month, day, selectedWorker } = dayModalContext;
+      const cleaned = selectedWorker === 'monthly'
+        ? rawText
+        : stripWorkerAndDatePrefix(rawText, selectedWorker);
+      const text = cleaned || rawText;
+      const nowTime = new Date();
+      const timestamp = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(nowTime.getHours()).padStart(2, '0')}:${String(nowTime.getMinutes()).padStart(2, '0')}`;
+      const noteKey = selectedWorker === 'monthly' ? getNoteKey(year, month, 'monthly') : getDayWorkerKey(year, month, day, selectedWorker);
+      if (!notesStore[noteKey]) notesStore[noteKey] = [];
+      notesStore[noteKey].push({ timestamp, text });
+      lastHighlightedCellKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      saveNotes(); renderAllViews(); closeDayInputModal(); showToast('저장되었습니다.');
+    }
+
+    function openSettingsModal() {
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`inputWorker${i}`).value = WORKERS[i];
+        document.getElementById(`inputShift${i}`).value = SHIFTS[i];
+      });
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() { const modal = document.getElementById('settingsModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+    function saveSettingsFromModal() {
+      const newWorkers = [0, 1, 2].map((i) => document.getElementById(`inputWorker${i}`).value.trim());
+      const newShifts = [0, 1, 2].map((i) => document.getElementById(`inputShift${i}`).value.trim());
+      if (newWorkers.some((w) => !w) || newShifts.some((s) => !s)) { showToast('모든 이름과 근무 시간을 입력해 주세요.'); return; }
+      WORKERS = newWorkers; SHIFTS = newShifts;
+      if (activeWorkerFilter !== '전체' && !WORKERS.includes(activeWorkerFilter)) activeWorkerFilter = '전체';
+      saveConfig(); updateHeaderAndExamples(); renderWorkerFilters(); renderAllViews(); updateSmartPreview(); closeSettingsModal();
+      showToast('근무자 이름과 시간이 저장되었습니다.');
+    }
+
+    function resetSettingsToDefault() {
+      DEFAULT_WORKERS.forEach((w, i) => { document.getElementById(`inputWorker${i}`).value = w; });
+      DEFAULT_SHIFTS.forEach((s, i) => { document.getElementById(`inputShift${i}`).value = s; });
+      showToast('기본값으로 채워졌습니다. [저장]을 눌러 적용하세요.');
+    }
+
+    function openEditModal(noteKey, idx, text) {
+      editingContext = { noteKey, idx };
+      document.getElementById('editModalText').value = text;
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeEditModal() { editingContext = null; const modal = document.getElementById('editModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+    function copyCurrentMonthNotes() {
+      const lines = [`[${currentYear}년 ${currentMonth}월 교대 근무표 특이사항]`];
+      let count = 0;
+      const totalDays = getDaysInMonth(currentYear, currentMonth);
+      for (let d = 1; d <= totalDays; d++) {
+        WORKERS.forEach((w) => {
+          getNotesForSpecificDay(currentYear, currentMonth, d, w).forEach(({ note }) => {
+            lines.push(`- ${currentMonth}월 ${d}일 / ${w}: ${note.text}`); count++;
+          });
+        });
+      }
+      (notesStore[getNoteKey(currentYear, currentMonth, 'monthly')] || []).forEach((n) => { lines.push(`- [월 전체] ${n.text}`); count++; });
+      if (count === 0) { showToast('복사할 특이사항이 없습니다.'); return; }
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n'); document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast(`특이사항 ${count}건이 복사되었습니다.`);
+    }
+
+    function handleYearChange(newYear) {
+      currentYear = parseInt(newYear, 10);
+      currentWeekIdx = 0;
+      syncYearSelects();
+      renderAllViews();
+      updateSmartPreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('yearSelect').addEventListener('change', (e) => handleYearChange(e.target.value));
+      document.getElementById('yearSelectDesktop').addEventListener('change', (e) => handleYearChange(e.target.value));
+      document.getElementById('btnViewCalendar').addEventListener('click', () => setViewMode('calendar'));
+      document.getElementById('btnViewTable').addEventListener('click', () => setViewMode('table'));
+      document.getElementById('btnPrevWeek').addEventListener('click', () => {
+        if (currentWeekIdx > 0) { currentWeekIdx--; renderAllViews(); }
+      });
+      document.getElementById('btnNextWeek').addEventListener('click', () => {
+        const weeks = getWeeksForMonth(currentYear, currentMonth);
+        if (currentWeekIdx < weeks.length - 1) { currentWeekIdx++; renderAllViews(); }
+      });
+      document.getElementById('weekSelect').addEventListener('change', (e) => {
+        currentWeekIdx = parseInt(e.target.value, 10) || 0;
+        renderAllViews();
+      });
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+      document.getElementById('btnCloseSettingsModal').addEventListener('click', closeSettingsModal);
+      document.getElementById('btnCancelSettings').addEventListener('click', closeSettingsModal);
+      document.getElementById('btnSaveSettings').addEventListener('click', saveSettingsFromModal);
+      document.getElementById('btnResetSettings').addEventListener('click', resetSettingsToDefault);
+      document.getElementById('btnGoToday').addEventListener('click', () => {
+        const t = new Date();
+        currentYear = Math.min(2030, Math.max(2025, t.getFullYear()));
+        currentMonth = t.getMonth() + 1;
+        currentWeekIdx = getWeekIdxForDay(currentYear, currentMonth, t.getDate());
+        syncYearSelects(); renderMonthTabs(); renderAllViews();
+        showToast(`오늘(${currentYear}년 ${currentMonth}월 ${currentWeekIdx + 1}주차)로 이동했습니다.`);
+      });
+      document.getElementById('btnCopyNotes').addEventListener('click', copyCurrentMonthNotes);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('smartInputText').addEventListener('input', () => {
+        forcedSmartWorker = null;
+        updateSmartPreview();
+      });
+      document.getElementById('btnSmartVoice').addEventListener('click', () => startVoiceInput('smart'));
+      document.getElementById('fabVoice').addEventListener('click', () => {
+        document.getElementById('smartInputSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        startVoiceInput('smart');
+      });
+      document.getElementById('btnSmartSave').addEventListener('click', goToParsedDateAndWorkerModal);
+      document.getElementById('btnAddMonthlyNote').addEventListener('click', () => openDayInputModal(currentYear, currentMonth, 1, 'monthly'));
+      document.getElementById('btnCloseDayModal').addEventListener('click', closeDayInputModal);
+      document.getElementById('btnCancelDayModal').addEventListener('click', closeDayInputModal);
+      document.getElementById('btnSaveDayModal').addEventListener('click', saveDayModalNote);
+      document.getElementById('btnModalVoice').addEventListener('click', () => startVoiceInput('modal'));
+      document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
+      document.getElementById('btnCancelEdit').addEventListener('click', closeEditModal);
+      document.getElementById('btnSaveEdit').addEventListener('click', () => {
+        if (!editingContext) return;
+        const newText = document.getElementById('editModalText').value.trim();
+        if (!newText) return;
+        notesStore[editingContext.noteKey][editingContext.idx].text = newText;
+        saveNotes(); renderAllViews(); closeEditModal(); showToast('특이사항이 수정되었습니다.');
+      });
+
+      currentWeekIdx = getWeekIdxForDay(currentYear, currentMonth, today.getDate());
+      updateHeaderAndExamples(); syncYearSelects(); renderMonthTabs(); renderWorkerFilters(); renderAllViews(); updateSmartPreview();
+    });
+  </script>
+</body>
+</html>
