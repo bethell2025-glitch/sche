@@ -441,12 +441,15 @@
       }
     }
 
-    async function initCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncBadge('local', '내 기기 자동 저장');
-          return;
-        }
+    async function initCloudSync() const firebaseConfig = {
+  apiKey: "AIzaSyCnW00gNo3ZVBLybHS17nRJE_vP1MQfhCA",
+  authDomain: "sche-d87ee.firebaseapp.com",
+  projectId: "sche-d87ee",
+  storageBucket: "sche-d87ee.firebasestorage.app",
+  messagingSenderId: "932470902956",
+  appId: "1:932470902956:web:47048120d5b04742318f09",
+  measurementId: "G-HMM0GX2RK9"
+};
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
