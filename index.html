@@ -18,16 +18,24 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .calendar-cell {
-      min-height: 175px;
+      min-height: 205px;
       display: flex;
       flex-direction: column;
     }
     .worker-slot {
-      min-height: 42px;
+      min-height: 50px;
       display: flex;
       flex-direction: row;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
+    }
+    .memo-two-lines {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      line-height: 1.3;
     }
 
     @keyframes pulseHighlight {
@@ -39,7 +47,7 @@
       animation: pulseHighlight 2s ease-out;
     }
 
-    #printMonthCalendarWrap {
+    #printTwoPageWrap {
       display: none;
     }
 
@@ -50,7 +58,8 @@
       }
       .no-print,
       #calendarViewContainer,
-      #tableViewContainer {
+      #tableViewContainer,
+      #monthlyNotesSection {
         display: none !important;
       }
       body {
@@ -64,16 +73,21 @@
       }
       .print-shadow-none {
         box-shadow: none !important;
-        border: 1px solid #000000 !important;
+        border: none !important;
       }
 
-      /* 1페이지: 한 달 전체 달력 */
-      #printMonthCalendarWrap {
+      #printTwoPageWrap {
         display: block !important;
+      }
+      .print-page-1 {
         page-break-after: always;
         break-after: page;
       }
-      #printMonthGrid {
+      .print-page-2 {
+        page-break-before: always;
+        break-before: page;
+      }
+      .print-month-grid {
         display: grid !important;
         grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
         background: #334155 !important;
@@ -82,8 +96,8 @@
       }
       .print-day-cell {
         background: #ffffff !important;
-        min-height: 82px !important;
-        padding: 3px 4px !important;
+        min-height: 112px !important;
+        padding: 4px 5px !important;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -91,32 +105,36 @@
       }
       .print-day-empty {
         background: #f8fafc !important;
-        min-height: 82px !important;
+        min-height: 112px !important;
       }
       .print-slot {
-        font-size: 8.5pt !important;
-        line-height: 1.2 !important;
-        padding: 1.5px 3px !important;
+        font-size: 8pt !important;
+        line-height: 1.25 !important;
+        padding: 2px 3px !important;
         border-radius: 3px !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal !important;
+        overflow: visible !important;
+        word-break: break-word !important;
       }
-
-      /* 2페이지: 월 전체 특이사항 */
-      #monthlyNotesSection {
-        page-break-before: always;
-        break-before: page;
-        border-top: none !important;
+      .print-notes-box {
+        margin-top: 8px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 8px 10px;
         background: #ffffff !important;
-        padding: 10mm 4mm !important;
       }
-      #monthlyNoteTitle {
-        font-size: 16pt !important;
-        margin-bottom: 10px !important;
+      .print-notes-title {
+        font-size: 11.5pt !important;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #0f172a;
       }
-      #monthlyNotesList {
-        font-size: 12pt !important;
+      .print-notes-list {
+        font-size: 9.5pt !important;
+        line-height: 1.35;
+        color: #1e293b;
+        white-space: normal !important;
+        overflow: visible !important;
       }
     }
   </style>
@@ -188,52 +206,37 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
 
-    <section id="smartInputSection" class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 sm:p-5 text-white shadow-md no-print">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="inline-block px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-white/20 text-white">SMART</span>
-            <span class="text-xs text-blue-100">날짜를 안 쓰면 자동으로 오늘로 지정되고, 저장 전 확인 창이 열립니다.</span>
-          </div>
-          <h2 class="text-base sm:text-lg font-bold">스마트 특이사항 자동 입력 (말하기 · 쓰기)</h2>
-          <p id="smartExampleText" class="text-xs text-blue-100 mt-0.5">예: "이영순 조퇴" (오늘 자동) 또는 "내일 한미자 대타" → 확인 후 저장</p>
+    <section id="smartInputSection" class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl p-3 text-white shadow-sm no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded bg-white/20 text-white">SMART</span>
+          <h2 class="text-sm font-bold">특이사항 입력 (말하기 · 쓰기)</h2>
+          <span id="smartExampleText" class="text-[11px] text-blue-100 hidden md:inline">예: "이영순 조퇴" (오늘 자동)</span>
         </div>
-        <label class="flex items-center gap-2 text-xs text-blue-50 cursor-pointer select-none bg-white/15 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-          <input id="autoSaveOnVoice" type="checkbox" class="rounded accent-amber-400 w-4 h-4" />
-          <span>말이 끝나면 바로 확인 창 열기</span>
+        <label class="flex items-center gap-1.5 text-[11px] text-blue-50 cursor-pointer select-none bg-white/15 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+          <input id="autoSaveOnVoice" type="checkbox" class="rounded accent-amber-400 w-3.5 h-3.5" />
+          <span>음성 후 바로 확인 창</span>
         </label>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2">
+      <div class="flex flex-col sm:flex-row gap-1.5">
         <input
           id="smartInputText"
           type="text"
           placeholder="예: 이영순 병원 (날짜 없으면 오늘) / 내일 한미자 조퇴"
-          class="flex-1 w-full rounded-xl px-4 py-3 text-base sm:text-lg text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
+          class="flex-1 w-full rounded-lg px-3 py-2 text-sm text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300"
         />
-        <div class="flex gap-2 shrink-0">
-          <button id="btnSmartVoice" type="button" class="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
+        <div class="flex gap-1.5 shrink-0">
+          <button id="btnSmartVoice" type="button" class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 shadow">
             <span>🎤</span>
             <span id="btnSmartVoiceLabel">음성 말하기</span>
           </button>
-          <button id="btnSmartSave" type="button" class="px-5 py-3 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
+          <button id="btnSmartSave" type="button" class="px-4 py-2 rounded-lg bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 shadow">
             <span>💾</span>
             <span>저장</span>
           </button>
-        </div>
-      </div>
-
-      <div id="smartPreview" class="mt-3 p-2.5 rounded-xl bg-white/15 border border-white/20 text-xs sm:text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span class="font-bold text-amber-200">인식 미리보기:</span>
-        <span id="previewDate">날짜: 오늘</span>
-        <span id="previewTime">시간: 현재</span>
-        <span id="previewWorker">근무자: 미지정</span>
-        <span id="previewPeriod">위치: 월 전체</span>
-        <div id="similarNameChoices" class="w-full hidden flex-wrap items-center gap-1.5 pt-1 border-t border-white/15">
-          <span class="text-amber-100 font-semibold">비슷한 이름 선택:</span>
-          <div id="similarNameButtons" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
     </section>
@@ -258,15 +261,15 @@
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden print-shadow-none">
-      <div class="px-4 py-3 border-b border-slate-300 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="px-4 py-3 border-b border-slate-300 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 no-print">
         <div class="flex items-center gap-2 flex-wrap">
           <h3 id="scheduleTitle" class="text-base sm:text-xl font-bold text-slate-900">2026년 12월 교대 근무표</h3>
-          <span id="calendarHintBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 no-print">
+          <span id="calendarHintBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
             👆 1주만 보며 이름 옆 칸을 눌러 메모
           </span>
         </div>
 
-        <div id="weekSelectorBar" class="flex items-center gap-1.5 flex-wrap no-print">
+        <div id="weekSelectorBar" class="flex items-center gap-1.5 flex-wrap">
           <button id="btnPrevWeek" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
             ◀ 이전 주
           </button>
@@ -277,18 +280,40 @@
         </div>
       </div>
 
-      <!-- 인쇄 1페이지 전용: 한 달 전체 달력 -->
-      <div id="printMonthCalendarWrap" class="p-2">
-        <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[10pt] font-bold">
-          <div class="py-1 text-red-600 border-r border-slate-300">일</div>
-          <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
-          <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
-          <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
-          <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
-          <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
-          <div class="py-1 text-blue-600">토</div>
+      <!-- 인쇄 2페이지 전용: 1페이지(1주·2주) / 2페이지(3주~마지막 주 + 특이사항) -->
+      <div id="printTwoPageWrap">
+        <div class="print-page-1">
+          <h3 id="printTitlePage1" class="text-sm font-bold text-slate-900 mb-1.5"></h3>
+          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[9.5pt] font-bold">
+            <div class="py-1 text-red-600 border-r border-slate-300">일</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
+            <div class="py-1 text-blue-600">토</div>
+          </div>
+          <div id="printGridPage1" class="print-month-grid"></div>
         </div>
-        <div id="printMonthGrid"></div>
+
+        <div class="print-page-2">
+          <h3 id="printTitlePage2" class="text-sm font-bold text-slate-900 mb-1.5"></h3>
+          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[9.5pt] font-bold">
+            <div class="py-1 text-red-600 border-r border-slate-300">일</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
+            <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
+            <div class="py-1 text-blue-600">토</div>
+          </div>
+          <div id="printGridPage2" class="print-month-grid"></div>
+
+          <div class="print-notes-box">
+            <div id="printNotesTitle" class="print-notes-title">※ 월 전체 특이 사항 및 전달 사항</div>
+            <div id="printNotesList" class="print-notes-list space-y-1"></div>
+          </div>
+        </div>
       </div>
 
       <div id="calendarViewContainer" class="calendar-scroll-wrap overflow-x-auto">
@@ -320,7 +345,6 @@
         </table>
       </div>
 
-      <!-- 인쇄 2페이지 전용: 월 전체 특이사항 -->
       <div id="monthlyNotesSection" class="border-t-2 border-slate-300 bg-slate-50/80 p-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <h4 id="monthlyNoteTitle" class="text-sm sm:text-base font-bold text-slate-800">※ 전체 특이 사항 및 전달 사항</h4>
@@ -362,7 +386,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="dayModalText" class="text-xs font-bold text-slate-600">메모 내용 (한 줄)</label>
+            <label for="dayModalText" class="text-xs font-bold text-slate-600">메모 내용</label>
             <button id="btnModalVoice" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
               <span>🎤</span>
               <span id="btnModalVoiceLabel">음성으로 말하기</span>
@@ -755,7 +779,6 @@
       updateHeaderAndExamples();
       renderWorkerFilters();
       renderAllViews();
-      updateSmartPreview();
     };
 
     let toastTimer = null;
@@ -773,7 +796,7 @@
       document.getElementById('legendShift1').textContent = `2교대 ${SHIFTS[1]}`;
       document.getElementById('legendShift2').textContent = `3교대 ${SHIFTS[2]}`;
       document.getElementById('smartExampleText').textContent =
-        `예: "${WORKERS[0]} 조퇴" (오늘 자동) 또는 "내일 ${WORKERS[2]} 대타" → 확인 후 저장`;
+        `예: "${WORKERS[0]} 조퇴" (오늘 자동) 또는 "내일 ${WORKERS[2]} 대타"`;
     }
 
     function syncYearSelects() {
@@ -843,20 +866,16 @@
       renderAllViews();
     }
 
-    function buildPrintMonthCalendar() {
-      const grid = document.getElementById('printMonthGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      const weeks = getWeeksForMonth(currentYear, currentMonth);
+    function renderPrintGridInto(container, weeksSlice) {
+      container.innerHTML = '';
       const slotBg = ['bg-amber-50 text-amber-950', 'bg-indigo-50 text-indigo-950', 'bg-emerald-50 text-emerald-950'];
 
-      weeks.forEach((week) => {
+      weeksSlice.forEach((week) => {
         week.days.forEach((day) => {
           if (!day) {
             const empty = document.createElement('div');
             empty.className = 'print-day-empty';
-            grid.appendChild(empty);
+            container.appendChild(empty);
             return;
           }
 
@@ -866,22 +885,51 @@
           cell.className = 'print-day-cell';
 
           const head = document.createElement('div');
-          head.className = 'flex items-center justify-between text-[9pt] font-bold border-b border-slate-200 pb-0.5 mb-0.5';
-          head.innerHTML = `<span>${day}일</span><span class="text-[7.5pt] text-slate-500">${periodIdx + 1}차</span>`;
+          head.className = 'flex items-center justify-between text-[8.5pt] font-bold border-b border-slate-200 pb-0.5 mb-0.5';
+          head.innerHTML = `<span>${day}일</span><span class="text-[7pt] text-slate-500">${periodIdx + 1}차</span>`;
           cell.appendChild(head);
 
           shiftWorkers.forEach((worker, idx) => {
             const notes = getNotesForSpecificDay(currentYear, currentMonth, day, worker);
-            const noteText = notes.length > 0 ? `: ${notes.map((n) => n.note.text).join('/')}` : '';
+            const noteText = notes.length > 0 ? `: ${notes.map((n) => n.note.text).join(' / ')}` : '';
             const row = document.createElement('div');
             row.className = `print-slot ${slotBg[idx]}`;
             row.textContent = `${worker}${noteText}`;
             cell.appendChild(row);
           });
 
-          grid.appendChild(cell);
+          container.appendChild(cell);
         });
       });
+    }
+
+    function buildPrintTwoPages() {
+      const weeks = getWeeksForMonth(currentYear, currentMonth);
+      // 1페이지: 1주, 2주 / 2페이지: 3주 ~ 마지막 주 + 특이사항
+      const firstHalfWeeks = weeks.slice(0, 2);
+      const secondHalfWeeks = weeks.slice(2);
+
+      document.getElementById('printTitlePage1').textContent =
+        `${currentYear}년 ${currentMonth}월 교대 근무표 (1/2 페이지 · 1주~2주)`;
+      document.getElementById('printTitlePage2').textContent =
+        `${currentYear}년 ${currentMonth}월 교대 근무표 (2/2 페이지 · 3주~${weeks.length}주 및 특이사항)`;
+
+      renderPrintGridInto(document.getElementById('printGridPage1'), firstHalfWeeks);
+      renderPrintGridInto(document.getElementById('printGridPage2'), secondHalfWeeks);
+
+      const monthlyKey = getNoteKey(currentYear, currentMonth, 'monthly');
+      const monthlyNotes = notesStore[monthlyKey] || [];
+      const printNotesList = document.getElementById('printNotesList');
+      document.getElementById('printNotesTitle').textContent =
+        `※ ${currentYear}년 ${currentMonth}월 전체 특이 사항 및 전달 사항`;
+
+      if (monthlyNotes.length === 0) {
+        printNotesList.innerHTML = '<div class="text-slate-500 italic">등록된 월 전체 특이사항이 없습니다.</div>';
+      } else {
+        printNotesList.innerHTML = monthlyNotes
+          .map((n) => `<div>• <strong>[${escapeHtml(n.timestamp)}]</strong> ${escapeHtml(n.text)}</div>`)
+          .join('');
+      }
     }
 
     function renderCalendarGrid() {
@@ -939,14 +987,14 @@
           const latestNoteText = dayNotes.length > 0 ? dayNotes.map((d) => d.note.text).join(' / ') : '';
 
           const slot = document.createElement('div');
-          slot.className = `worker-slot rounded-md border px-2 py-1 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
+          slot.className = `worker-slot rounded-md border px-1.5 py-1 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
 
           const nameSpan = document.createElement('span');
-          nameSpan.className = `inline-flex items-center gap-1 text-xs sm:text-sm font-bold shrink-0 ${st.text}`;
+          nameSpan.className = `inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold shrink-0 pt-0.5 ${st.text}`;
           nameSpan.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span>${escapeHtml(worker)}</span>`;
 
           const memoArea = document.createElement('div');
-          memoArea.className = 'flex-1 min-w-0 text-xs sm:text-sm truncate rounded px-2 py-1 bg-white/95 border border-slate-200/80 ' +
+          memoArea.className = 'flex-1 min-w-0 text-[11px] sm:text-xs memo-two-lines rounded px-1.5 py-0.5 bg-white/95 border border-slate-200/80 ' +
             (latestNoteText ? 'text-slate-900 font-medium' : 'text-slate-400 italic');
           memoArea.textContent = latestNoteText || '메모';
 
@@ -1071,12 +1119,12 @@
       if (currentView === 'calendar') renderCalendarGrid();
       else renderTableView();
 
-      buildPrintMonthCalendar();
-
       const monthlyKey = getNoteKey(currentYear, currentMonth, 'monthly');
       const monthlyList = document.getElementById('monthlyNotesList');
       monthlyList.innerHTML = '';
       renderNoteItems(monthlyKey, monthlyList);
+
+      buildPrintTwoPages();
       lastHighlightedCellKey = null;
     }
 
@@ -1160,10 +1208,7 @@
       let isExplicitDate = false;
 
       const yMatch = text.match(/(20\d{2})\s*년/);
-      if (yMatch) {
-        year = parseInt(yMatch[1], 10);
-        isExplicitDate = true;
-      }
+      if (yMatch) { year = parseInt(yMatch[1], 10); isExplicitDate = true; }
 
       const mdMatch = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
       const mOnlyMatch = !mdMatch ? text.match(/(\d{1,2})\s*월/) : null;
@@ -1181,15 +1226,12 @@
         isExplicitDate = true;
       } else if (/모레/.test(text)) {
         const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 2);
-        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
-        isExplicitDate = true;
+        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate(); isExplicitDate = true;
       } else if (/내일/.test(text)) {
         const dt = new Date(tNow.getFullYear(), tNow.getMonth(), tNow.getDate() + 1);
-        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate();
-        isExplicitDate = true;
+        year = dt.getFullYear(); month = dt.getMonth() + 1; day = dt.getDate(); isExplicitDate = true;
       } else if (/오늘/.test(text)) {
-        year = tNow.getFullYear(); month = tNow.getMonth() + 1; day = tNow.getDate();
-        isExplicitDate = true;
+        year = tNow.getFullYear(); month = tNow.getMonth() + 1; day = tNow.getDate(); isExplicitDate = true;
       }
 
       let hour = tNow.getHours(), minute = tNow.getMinutes();
@@ -1223,44 +1265,6 @@
       return { year, month, day, hour, minute, worker, periodId, periodLabel, timestamp, isExplicitDate };
     }
 
-    function applyWorkerToInput(workerName) {
-      forcedSmartWorker = workerName;
-      updateSmartPreview(workerName);
-    }
-
-    function updateSmartPreview(forcedWorker = null) {
-      const raw = document.getElementById('smartInputText').value;
-      const p = parseSmartInput(raw);
-      const { best, similar } = getNameCandidates(raw);
-      const chosenWorker = forcedWorker || forcedSmartWorker || p.worker || best;
-
-      document.getElementById('previewDate').textContent = `날짜: ${p.isExplicitDate ? '' : '오늘 '}(${p.year}.${p.month}.${p.day})`;
-      document.getElementById('previewTime').textContent = `시간: ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
-      document.getElementById('previewWorker').textContent = `근무자: ${chosenWorker || '미지정'}`;
-      document.getElementById('previewPeriod').textContent = `위치: ${chosenWorker ? `${getPeriodIdxForDay(p.day) + 1}차` : '월 전체'}`;
-
-      const wrap = document.getElementById('similarNameChoices');
-      const btns = document.getElementById('similarNameButtons');
-      if (!raw.trim()) {
-        wrap.classList.add('hidden');
-        btns.innerHTML = '';
-        return;
-      }
-      wrap.classList.remove('hidden');
-      btns.innerHTML = '';
-      similar.forEach((name) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        const active = chosenWorker === name;
-        b.className = `px-2.5 py-0.5 rounded-full text-xs font-bold border transition ${
-          active ? 'bg-amber-300 text-slate-900 border-amber-200' : 'bg-white/20 text-white border-white/30 hover:bg-white/30'
-        }`;
-        b.textContent = name;
-        b.addEventListener('click', () => applyWorkerToInput(name));
-        btns.appendChild(b);
-      });
-    }
-
     function goToParsedDateAndWorkerModal() {
       const input = document.getElementById('smartInputText');
       const rawText = input.value.trim();
@@ -1281,7 +1285,6 @@
 
       input.value = '';
       forcedSmartWorker = null;
-      updateSmartPreview();
 
       openDayInputModal(parsed.year, parsed.month, parsed.day, targetWorker, finalMemo, parsed.isExplicitDate);
       showToast(`${parsed.month}월 ${parsed.day}일 (${targetWorker === 'monthly' ? '월 전체' : targetWorker}) 저장 전 확인해 주세요.`);
@@ -1341,7 +1344,6 @@
         if (finalCombined) finalTranscriptAcc = finalTranscriptAcc ? `${finalTranscriptAcc} ${finalCombined}` : finalCombined;
         const spokenNow = [finalTranscriptAcc, interimCombined].filter(Boolean).join(' ').trim();
         inputEl.value = baseTextBeforeSpeech ? `${baseTextBeforeSpeech} ${spokenNow}` : spokenNow;
-        if (target === 'smart') updateSmartPreview();
       };
       recognition.onerror = (event) => {
         clearSilenceTimer();
@@ -1456,7 +1458,7 @@
       if (newWorkers.some((w) => !w) || newShifts.some((s) => !s)) { showToast('모든 이름과 근무 시간을 입력해 주세요.'); return; }
       WORKERS = newWorkers; SHIFTS = newShifts;
       if (activeWorkerFilter !== '전체' && !WORKERS.includes(activeWorkerFilter)) activeWorkerFilter = '전체';
-      saveConfig(); updateHeaderAndExamples(); renderWorkerFilters(); renderAllViews(); updateSmartPreview(); closeSettingsModal();
+      saveConfig(); updateHeaderAndExamples(); renderWorkerFilters(); renderAllViews(); closeSettingsModal();
       showToast('근무자 이름과 시간이 저장되었습니다.');
     }
 
@@ -1498,10 +1500,9 @@
       currentWeekIdx = 0;
       syncYearSelects();
       renderAllViews();
-      updateSmartPreview();
     }
 
-    window.addEventListener('beforeprint', buildPrintMonthCalendar);
+    window.addEventListener('beforeprint', buildPrintTwoPages);
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('yearSelect').addEventListener('change', (e) => handleYearChange(e.target.value));
@@ -1534,12 +1535,8 @@
       });
       document.getElementById('btnCopyNotes').addEventListener('click', copyCurrentMonthNotes);
       document.getElementById('btnPrint').addEventListener('click', () => {
-        buildPrintMonthCalendar();
+        buildPrintTwoPages();
         window.print();
-      });
-      document.getElementById('smartInputText').addEventListener('input', () => {
-        forcedSmartWorker = null;
-        updateSmartPreview();
       });
       document.getElementById('smartInputText').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -1569,7 +1566,7 @@
       });
 
       currentWeekIdx = getWeekIdxForDay(currentYear, currentMonth, today.getDate());
-      updateHeaderAndExamples(); syncYearSelects(); renderMonthTabs(); renderWorkerFilters(); renderAllViews(); updateSmartPreview();
+      updateHeaderAndExamples(); syncYearSelects(); renderMonthTabs(); renderWorkerFilters(); renderAllViews();
     });
   </script>
 </body>
