@@ -18,12 +18,12 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .calendar-cell {
-      min-height: 158px;
+      min-height: 185px;
       display: flex;
       flex-direction: column;
     }
     .worker-slot {
-      min-height: 38px;
+      min-height: 46px;
     }
 
     @keyframes pulseHighlight {
@@ -36,15 +36,43 @@
     }
 
     @media print {
-      @page { size: landscape; margin: 8mm; }
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
       .no-print { display: none !important; }
       body { background: #ffffff !important; padding-bottom: 0 !important; }
       main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .print-shadow-none { box-shadow: none !important; border: 1px solid #000000 !important; }
       .calendar-scroll-wrap { overflow: visible !important; }
       .calendar-grid-inner { min-width: 100% !important; }
-      .calendar-cell { min-height: 118px !important; border-color: #334155 !important; break-inside: avoid; }
-      .worker-slot { min-height: 28px !important; }
+
+      .calendar-cell {
+        min-height: 145px !important;
+        border-color: #334155 !important;
+        break-inside: avoid;
+      }
+      .worker-slot {
+        min-height: 34px !important;
+      }
+
+      #monthlyNoteTitle {
+        font-size: 16pt !important;
+      }
+      #monthlyNotesList {
+        font-size: 12pt !important;
+      }
+      #monthlyNoteTitle,
+      #monthlyNotesList {
+        break-inside: auto;
+      }
+      .border-t-2.border-slate-300 {
+        page-break-before: always;
+        break-before: page;
+        border-top: none !important;
+        background: #ffffff !important;
+        padding: 12mm 4mm !important;
+      }
     }
   </style>
 </head>
@@ -136,9 +164,9 @@
       <div class="flex flex-col sm:flex-row gap-2">
         <textarea
           id="smartInputText"
-          rows="2"
+          rows="3"
           placeholder="예: 오늘 이영순 병원 / 내일 한미자 조퇴 / 12월 28일 이자권 대타"
-          class="flex-1 w-full rounded-xl px-3.5 py-2.5 text-sm sm:text-base text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
+          class="flex-1 w-full rounded-xl px-4 py-3 text-base sm:text-lg text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
         ></textarea>
         <div class="flex sm:flex-col gap-2 shrink-0">
           <button id="btnSmartVoice" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-1.5 shadow">
@@ -152,7 +180,7 @@
         </div>
       </div>
 
-      <div id="smartPreview" class="mt-3 p-2.5 rounded-xl bg-white/15 border border-white/20 text-xs flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div id="smartPreview" class="mt-3 p-2.5 rounded-xl bg-white/15 border border-white/20 text-xs sm:text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
         <span class="font-bold text-amber-200">인식 미리보기:</span>
         <span id="previewDate">날짜: 오늘</span>
         <span id="previewTime">시간: 현재</span>
@@ -267,9 +295,9 @@
           </div>
           <textarea
             id="dayModalText"
-            rows="3"
+            rows="5"
             placeholder="예: 병원 진료로 조퇴, 저녁 약 챙겨드리기 등"
-            class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none resize-none"
+            class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg leading-relaxed focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none resize-none"
           ></textarea>
         </div>
 
@@ -735,11 +763,11 @@
           slot.className = `worker-slot rounded-md border px-1.5 py-1 flex items-center gap-1.5 ${st.bg} ${isFiltered ? 'ring-2 ring-blue-500 bg-blue-100/70' : ''}`;
 
           const nameSpan = document.createElement('span');
-          nameSpan.className = `inline-flex items-center gap-1 text-xs font-bold shrink-0 ${st.text}`;
+          nameSpan.className = `inline-flex items-center gap-1 text-sm font-bold shrink-0 ${st.text}`;
           nameSpan.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span>${escapeHtml(worker)}</span>`;
 
           const memoArea = document.createElement('div');
-          memoArea.className = 'flex-1 min-w-0 text-[11px] leading-tight truncate rounded px-1.5 py-0.5 bg-white/85 border border-slate-200/70 ' +
+          memoArea.className = 'flex-1 min-w-0 text-xs sm:text-sm leading-tight truncate rounded px-1.5 py-1 bg-white/85 border border-slate-200/70 ' +
             (latestNoteText ? 'text-slate-800 font-medium' : 'text-slate-400 italic');
           memoArea.textContent = latestNoteText || '메모';
 
