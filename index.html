@@ -54,7 +54,7 @@
     @media print {
       @page {
         size: landscape;
-        margin: 6mm;
+        margin: 5mm;
       }
       .no-print,
       #calendarViewContainer,
@@ -65,6 +65,8 @@
       body {
         background: #ffffff !important;
         padding-bottom: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       main {
         max-width: 100% !important;
@@ -87,6 +89,16 @@
         page-break-before: always;
         break-before: page;
       }
+      .print-page-title {
+        font-size: 13pt !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        margin-bottom: 6px !important;
+      }
+      .print-weekday-header {
+        font-size: 11pt !important;
+        font-weight: 700 !important;
+      }
       .print-month-grid {
         display: grid !important;
         grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
@@ -96,42 +108,56 @@
       }
       .print-day-cell {
         background: #ffffff !important;
-        min-height: 112px !important;
-        padding: 4px 5px !important;
+        min-height: 118px !important;
+        padding: 5px 6px !important;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
         break-inside: avoid;
       }
       .print-day-empty {
         background: #f8fafc !important;
-        min-height: 112px !important;
+        min-height: 118px !important;
+      }
+      .print-day-head {
+        font-size: 11pt !important;
+        font-weight: 700 !important;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 2px;
+        margin-bottom: 2px;
+      }
+      .print-day-period {
+        font-size: 8.8pt !important;
+        color: #475569 !important;
+        font-weight: 600 !important;
       }
       .print-slot {
-        font-size: 8pt !important;
-        line-height: 1.25 !important;
-        padding: 2px 3px !important;
+        font-size: 10pt !important;
+        line-height: 1.3 !important;
+        padding: 3px 4px !important;
         border-radius: 3px !important;
         white-space: normal !important;
         overflow: visible !important;
         word-break: break-word !important;
+        font-weight: 500 !important;
       }
       .print-notes-box {
-        margin-top: 8px;
+        margin-top: 10px;
         border: 1px solid #334155;
         border-radius: 6px;
-        padding: 8px 10px;
+        padding: 10px 12px;
         background: #ffffff !important;
+        break-inside: avoid;
       }
       .print-notes-title {
-        font-size: 11.5pt !important;
+        font-size: 12.5pt !important;
         font-weight: 700;
         margin-bottom: 6px;
         color: #0f172a;
       }
       .print-notes-list {
-        font-size: 9.5pt !important;
-        line-height: 1.35;
+        font-size: 11pt !important;
+        line-height: 1.45;
         color: #1e293b;
         white-space: normal !important;
         overflow: visible !important;
@@ -195,7 +221,7 @@
         <button id="btnCopyNotes" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
           특이사항 복사
         </button>
-        <button id="btnPrint" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition">
+        <button id="btnPrint" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition">
           인쇄 / PDF
         </button>
       </div>
@@ -280,32 +306,31 @@
         </div>
       </div>
 
-      <!-- 인쇄 2페이지 전용: 1페이지(1주·2주) / 2페이지(3주~마지막 주 + 특이사항) -->
       <div id="printTwoPageWrap">
         <div class="print-page-1">
-          <h3 id="printTitlePage1" class="text-sm font-bold text-slate-900 mb-1.5"></h3>
-          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[9.5pt] font-bold">
-            <div class="py-1 text-red-600 border-r border-slate-300">일</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
-            <div class="py-1 text-blue-600">토</div>
+          <h3 id="printTitlePage1" class="print-page-title"></h3>
+          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center print-weekday-header">
+            <div class="py-1.5 text-red-600 border-r border-slate-300">일</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">월</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">화</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">수</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">목</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">금</div>
+            <div class="py-1.5 text-blue-600">토</div>
           </div>
           <div id="printGridPage1" class="print-month-grid"></div>
         </div>
 
         <div class="print-page-2">
-          <h3 id="printTitlePage2" class="text-sm font-bold text-slate-900 mb-1.5"></h3>
-          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center text-[9.5pt] font-bold">
-            <div class="py-1 text-red-600 border-r border-slate-300">일</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">월</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">화</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">수</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">목</div>
-            <div class="py-1 text-slate-700 border-r border-slate-300">금</div>
-            <div class="py-1 text-blue-600">토</div>
+          <h3 id="printTitlePage2" class="print-page-title"></h3>
+          <div class="grid grid-cols-7 border border-slate-400 bg-slate-100 text-center print-weekday-header">
+            <div class="py-1.5 text-red-600 border-r border-slate-300">일</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">월</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">화</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">수</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">목</div>
+            <div class="py-1.5 text-slate-700 border-r border-slate-300">금</div>
+            <div class="py-1.5 text-blue-600">토</div>
           </div>
           <div id="printGridPage2" class="print-month-grid"></div>
 
@@ -787,7 +812,7 @@
       toast.textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
     function updateHeaderAndExamples() {
@@ -885,8 +910,8 @@
           cell.className = 'print-day-cell';
 
           const head = document.createElement('div');
-          head.className = 'flex items-center justify-between text-[8.5pt] font-bold border-b border-slate-200 pb-0.5 mb-0.5';
-          head.innerHTML = `<span>${day}일</span><span class="text-[7pt] text-slate-500">${periodIdx + 1}차</span>`;
+          head.className = 'flex items-center justify-between print-day-head';
+          head.innerHTML = `<span>${day}일</span><span class="print-day-period">${periodIdx + 1}차</span>`;
           cell.appendChild(head);
 
           shiftWorkers.forEach((worker, idx) => {
@@ -905,14 +930,13 @@
 
     function buildPrintTwoPages() {
       const weeks = getWeeksForMonth(currentYear, currentMonth);
-      // 1페이지: 1주, 2주 / 2페이지: 3주 ~ 마지막 주 + 특이사항
-      const firstHalfWeeks = weeks.slice(0, 2);
-      const secondHalfWeeks = weeks.slice(2);
+      const firstHalfWeeks = weeks.slice(0, 3);
+      const secondHalfWeeks = weeks.slice(3);
 
       document.getElementById('printTitlePage1').textContent =
-        `${currentYear}년 ${currentMonth}월 교대 근무표 (1/2 페이지 · 1주~2주)`;
+        `${currentYear}년 ${currentMonth}월 교대 근무표 (1/2 페이지 · 1~3번째 줄)`;
       document.getElementById('printTitlePage2').textContent =
-        `${currentYear}년 ${currentMonth}월 교대 근무표 (2/2 페이지 · 3주~${weeks.length}주 및 특이사항)`;
+        `${currentYear}년 ${currentMonth}월 교대 근무표 (2/2 페이지 · 4번째~${weeks.length}번째 줄 및 특이사항)`;
 
       renderPrintGridInto(document.getElementById('printGridPage1'), firstHalfWeeks);
       renderPrintGridInto(document.getElementById('printGridPage2'), secondHalfWeeks);
@@ -930,6 +954,21 @@
           .map((n) => `<div>• <strong>[${escapeHtml(n.timestamp)}]</strong> ${escapeHtml(n.text)}</div>`)
           .join('');
       }
+    }
+
+    function triggerPrint() {
+      if (isListening && recognition) {
+        clearSilenceTimer();
+        recognition.stop();
+      }
+      buildPrintTwoPages();
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          showToast('브라우저 메뉴(공유/인쇄)에서 PDF로 저장해 주세요.');
+        }
+      }, 60);
     }
 
     function renderCalendarGrid() {
@@ -1534,10 +1573,7 @@
         showToast(`오늘(${currentYear}년 ${currentMonth}월 ${currentWeekIdx + 1}주차)로 이동했습니다.`);
       });
       document.getElementById('btnCopyNotes').addEventListener('click', copyCurrentMonthNotes);
-      document.getElementById('btnPrint').addEventListener('click', () => {
-        buildPrintTwoPages();
-        window.print();
-      });
+      document.getElementById('btnPrint').addEventListener('click', triggerPrint);
       document.getElementById('smartInputText').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
